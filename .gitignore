@@ -22,6 +22,8 @@ storage/logs/*
 .DS_Store
 **/.DS_Store
 /config/firebase.json
+/Documents
+
 
 # Snyk Security Extension - AI Rules (auto-generated)
 .cursor/rules/snyk_rules.mdc

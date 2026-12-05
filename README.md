@@ -33,6 +33,41 @@ and **quick commerce** (single-branch, order-wise) sales channels.
 
 ## Installation
 
+### Local development with Docker
+
+Requirements: Docker Desktop with Docker Compose.
+
+1. Copy `.env.example` to `.env`:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Start the app and MySQL:
+
+   ```powershell
+   docker compose up -d --build
+   ```
+
+3. Initialize the application:
+
+   ```powershell
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate --seed --force
+   docker compose exec app php artisan passport:install
+   docker compose exec app php artisan storage:link
+   ```
+
+4. Open <http://localhost:8000>.
+
+The Compose setup builds the Vue assets into the app image and persists the
+database, translations, and Laravel storage in named volumes. The app container
+fixes ownership of Laravel's writable directories on startup, including when
+reusing existing volumes. After changing application code, run
+`docker compose up -d --build` again. Use `docker compose down` to stop the
+services; this preserves data. To delete the local database and uploaded files,
+run `docker compose down -v`. MySQL is available from the host on port `3307`.
+
 ### Option A — Web installer (recommended)
 1. Upload the code and point the web root at `public/`.
 2. Copy `.env.example` to `.env` (leave `APP_KEY=` empty — it is generated on first run).

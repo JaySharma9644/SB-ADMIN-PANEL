@@ -8,7 +8,6 @@ use App\Helpers\PermissionsChecker;
 use App\Helpers\RequirementsChecker;
 use App\Http\Controllers\API\GeneralSettingsApiController;
 use App\Models\Admin;
-use Brotzka\DotenvEditor\DotenvEditor;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -109,9 +108,6 @@ class InstallController
             }
 
             try {
-
-                $env = new DotenvEditor();
-
                 $envValues = [
                     'DB_HOST'     => $database_host,
                     'DB_PORT'     => $database_port,
@@ -127,6 +123,7 @@ class InstallController
                 // The purchase code the licence check reads (APPSECRET). It was verified
                 // on the previous step; the panel sends it again with this one.
                 $purchaseCode = trim((string) $request->input('purchase_code', ''));
+                $envValues['APPSECRET'] = $purchaseCode;
 
                 if (env('INSTALL_MODE') === 'server') {
                     if (class_exists(\Barryvdh\Debugbar\Facades\Debugbar::class)) {
@@ -159,6 +156,10 @@ class InstallController
                     }
                 }
 
+                if (! EnvHelper::set($envValues)) {
+                    return CommonHelper::responseError(__('env_file_is_not_writable'));
+                }
+
                 Admin::truncate();
                 $superAdmin = Admin::create([
                     'username' => 'superadmin',
@@ -168,11 +169,6 @@ class InstallController
                     'created_by' => 1,
                 ]);
                 $superAdmin->assignRole('Super Admin');
-
-                $env->changeEnv($envValues);
-                if ($purchaseCode !== '') {
-                    EnvHelper::set(['APPSECRET' => $purchaseCode]);
-                }
 
                 $installedLogFile = storage_path('installed');
                 $dateStamp = date('Y/m/d h:i:sa');
@@ -186,11 +182,23 @@ class InstallController
 
                 return CommonHelper::responseSuccess("Database");
 
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
+                Log::error('Installer database setup failed', [
+                    'exception' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]);
                 return CommonHelper::exceptionError($e);
             }
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::error('Installer database connection setup failed', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
             return CommonHelper::exceptionError($e);
         }
     }

@@ -62,8 +62,21 @@ class EnvHelper
         }
         @chmod($tmp, 0644);
 
-        if (!rename($tmp, $path)) {
-            @unlink($tmp);
+        if (@rename($tmp, $path)) {
+            return true;
+        }
+
+        // A .env file bind-mounted into Docker cannot be replaced with rename(),
+        // even though writing to the mounted file itself is allowed.
+        Log::notice('EnvHelper: atomic .env replacement unavailable; trying a locked in-place write', [
+            'path' => $path,
+        ]);
+        $content = implode(PHP_EOL, $lines) . PHP_EOL;
+        $written = @file_put_contents($path, $content, LOCK_EX);
+        @unlink($tmp);
+
+        if ($written !== strlen($content)) {
+            Log::error('EnvHelper: could not write complete .env contents', ['path' => $path]);
             return false;
         }
 
