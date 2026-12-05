@@ -5,7 +5,8 @@
         "dev": "vite",
         "watch": "vite build --watch",
         "build": "vite build",
-        "prod": "vite build"
+        "prod": "vite build",
+        "docker:remote": "docker compose -f docker-compose.yml -f docker-compose.remote.yml up -d --build"
     },
     "devDependencies": {
         "@vitejs/plugin-vue": "^5.0.0",

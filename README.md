@@ -68,6 +68,27 @@ reusing existing volumes. After changing application code, run
 services; this preserves data. To delete the local database and uploaded files,
 run `docker compose down -v`. MySQL is available from the host on port `3307`.
 
+### Run on a remote Docker host
+
+Configure a Docker context for the server and select it:
+
+```powershell
+docker context use <context-name>
+```
+
+Create and configure the application `.env` on the remote host. In the local
+`.env` used to run Compose, set `REMOTE_ENV_PATH` to that file's absolute path on
+the remote host, and set `APP_URL` to the public application URL. Then run:
+
+```powershell
+npm run docker:remote
+```
+
+This builds the image from the current checkout and starts the Compose services
+on the selected Docker context. The app is exposed on port `8000`; allow that
+port through the server firewall or configure a reverse proxy. Switch back to
+the local Docker context with `docker context use default`.
+
 ### Option A — Web installer (recommended)
 1. Upload the code and point the web root at `public/`.
 2. Copy `.env.example` to `.env` (leave `APP_KEY=` empty — it is generated on first run).
