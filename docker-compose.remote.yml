@@ -5,4 +5,4 @@ services:
       APP_DEBUG: "false"
       APP_URL: ${APP_URL:?Set APP_URL in .env to the public application URL}
     volumes:
-      - ${REMOTE_ENV_PATH:?Set REMOTE_ENV_PATH in .env to the server-side .env file}:/var/www/html/.env
+      - ${REMOTE_ENV_PATH:-/opt/snapbuy/.env}:/var/www/html/.env

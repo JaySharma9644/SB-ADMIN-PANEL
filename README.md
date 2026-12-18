@@ -77,8 +77,10 @@ docker context use <context-name>
 ```
 
 Create and configure the application `.env` on the remote host. In the local
-`.env` used to run Compose, set `REMOTE_ENV_PATH` to that file's absolute path on
-the remote host, and set `APP_URL` to the public application URL. Then run:
+`.env` used to run Compose, set `APP_URL` to the public application URL.
+`REMOTE_ENV_PATH` defaults to `/opt/snapbuy/.env`; change it in the local `.env`
+if the remote file is located elsewhere. The file must already exist on the
+remote host. Then run:
 
 ```powershell
 npm run docker:remote
